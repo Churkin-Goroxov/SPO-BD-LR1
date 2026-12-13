@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Бронирование оборудования{% endblock %}</title>
+  <script>
+    // тема из localStorage, ставим до отрисовки, чтобы не мигало
+    try {
+      document.documentElement.setAttribute("data-bs-theme", localStorage.getItem("theme") || "light");
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css">
+  <style>
+    /* светлая тема: лавандовый фон и бургундия */
+    :root {
+      --tblr-primary: #8a1c3c;
+      --tblr-primary-rgb: 138, 28, 60;
+      --tblr-body-bg: #f3effa;
+    }
+    /* тёмная тема: сливовый фон и бургундия посветлее */
+    [data-bs-theme="dark"] {
+      --tblr-primary: #c2415f;
+      --tblr-primary-rgb: 194, 65, 95;
+      --tblr-body-bg: #1e1423;
+      --tblr-bg-surface: #2a1c31;
+    }
+    .btn-primary {
+      --tblr-btn-bg: var(--tblr-primary);
+      --tblr-btn-border-color: var(--tblr-primary);
+      --tblr-btn-hover-bg: #741733;
+      --tblr-btn-hover-border-color: #741733;
+      --tblr-btn-active-bg: #651230;
+      --tblr-btn-active-border-color: #651230;
+      --tblr-btn-color: #fff;
+      --tblr-btn-hover-color: #fff;
+    }
+    .btn-outline-primary {
+      --tblr-btn-color: var(--tblr-primary);
+      --tblr-btn-border-color: var(--tblr-primary);
+      --tblr-btn-hover-bg: var(--tblr-primary);
+      --tblr-btn-hover-border-color: var(--tblr-primary);
+      --tblr-btn-hover-color: #fff;
+    }
+    .nav-link.active { color: var(--tblr-primary); font-weight: 600; }
+    /* поля стандартной формы входа без классов */
+    .auth-form input:not([type=checkbox]) {
+      display: block; width: 100%; padding: .4rem .75rem;
+      border: 1px solid var(--tblr-border-color); border-radius: 4px;
+      background: var(--tblr-bg-forms); color: inherit;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="navbar navbar-expand-md">
+    <div class="container-xl">
+      <a class="navbar-brand" href="{% url 'reservation_list' %}">Бронирование</a>
+      {% with url_name=request.resolver_match.url_name %}
+      <ul class="navbar-nav flex-row gap-3 me-auto">
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link {% if url_name == 'reservation_list' %}active{% endif %}" href="{% url 'reservation_list' %}">Мои бронирования</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if url_name == 'equipment_list' %}active{% endif %}" href="{% url 'equipment_list' %}">Оборудование</a>
+          </li>
+        {% endif %}
+      </ul>
+      {% endwith %}
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" id="theme-toggle" class="btn btn-icon btn-outline-secondary" title="Сменить тему"></button>
+        {% if user.is_authenticated %}
+          <span class="text-secondary">{{ user.username }}</span>
+          <form method="post" action="{% url 'logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-primary">Выйти</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <div class="container-xl">
+      {% for m in messages %}
+        <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}">{{ m }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/js/tabler.min.js"></script>
+<script>
+  // переключатель светлой и тёмной темы
+  var root = document.documentElement;
+  var btn = document.getElementById("theme-toggle");
+  function showIcon() {
+    btn.textContent = root.getAttribute("data-bs-theme") === "dark" ? "☀" : "☾";
+  }
+  btn.addEventListener("click", function () {
+    var next = root.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-bs-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    showIcon();
+  });
+  showIcon();
+</script>
+</body>
+</html>

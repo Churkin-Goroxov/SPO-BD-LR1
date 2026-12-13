@@ -1,0 +1,25 @@
+{% extends "booking/base.html" %}
+{% block content %}
+<h2 class="mb-3">Оборудование</h2>
+<div class="row row-cards">
+  {% for e in equipment %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ e.name }}</h3>
+        <div class="text-secondary mb-2">Инв. номер: {{ e.inventory_number }}</div>
+        {% if not e.is_active %}
+          <span class="badge bg-secondary-lt">Неактивно</span>
+        {% elif e.busy %}
+          <span class="badge bg-red-lt">Занято сейчас</span>
+        {% else %}
+          <span class="badge bg-green-lt">Свободно</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-secondary">Оборудования пока нет. Добавьте его в админке (/admin/).</div>
+  {% endfor %}
+</div>
+{% endblock %}
